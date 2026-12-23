@@ -1,5 +1,7 @@
 # HIDRA
 
+🎬 [Míralo cantar en YouTube](https://youtu.be/qhNs61gXD8Y)
+
 Una garganta hecha de código que habla y canta. No usa grabaciones: simula las cuerdas vocales y el tubo de la garganta, y el sonido sale de ahí.
 
 **Pruébala: https://rogerxdyt.github.io/hidra/**
