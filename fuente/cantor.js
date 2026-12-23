@@ -71,8 +71,8 @@ function lineas(texto,id){ return texto.split('\n').map(l=>{ const S=[];
 
 // consonantes: d duración, a articulador (0 labios, 1 punta, 2 dorso), p lugar, A hueco en cm2, v voz, f ruido, fp dónde silba, n nariz, b explosión, vt retraso de voz, r rampa
 const K={p:{d:.085,a:0,A:0,v:0,b:.35,vt:.014},t:{y:0.25,d:.085,a:1,p:40.4,A:0,v:0,b:.5,vt:.016},k:{d:.085,a:2,p:26.5,A:0,v:0,b:.5,vt:.03},
-b:{d:.065,a:0,A:0,v:.5,b:.1},d:{y:0.25,d:.06,a:1,p:40.4,A:0,v:.5,b:.14},g:{d:.068,a:2,p:26.5,A:0,v:.55,b:.3},
-B:{d:.062,a:0,A:.1,v:.5},D:{y:0.3,d:.058,a:1,p:40.6,A:.08,v:.5},Q:{d:.07,a:2,p:26.5,A:.07,v:.5,f:.26},
+b:{d:.065,a:0,A:0,v:.5,b:.1},d:{y:0.25,d:.06,a:1,p:40.4,A:0,v:.5,b:.14},g:{d:.065,a:2,p:26.5,A:0,v:.5,b:.14},
+B:{d:.062,a:0,A:.1,v:.5},D:{y:0.3,d:.058,a:1,p:40.6,A:.08,v:.5},Q:{d:.062,a:2,p:26.5,A:.1,v:.5},
 C:{y:0.55,d:.13,a:1,p:36.3,A:0,A2:.13,v:0,b:.5,f2:.45,fp:39,lb:.5},J:{y:0.55,d:.11,a:1,p:36.3,A:0,A2:.14,v:.4,b:.2,f2:.4,fp:39,lb:.5},
 f:{d:.105,a:0,A:.13,v:0,f:.13,fp:43},v:{d:.075,a:0,A:.2,v:.55,f:.14,fp:43},T:{y:0.2,d:.11,a:1,p:41,A:.12,v:0,f:.17,fp:42.6},s:{y:0.3,d:.115,a:1,p:39.2,A:.12,v:0,f:.55,fp:41},z:{y:0.3,d:.08,a:1,p:39.2,A:.15,v:.45,f:.26,fp:41},
 S:{y:0.5,d:.115,a:1,p:35.8,A:.15,v:0,f:.5,fp:38.5,lb:.6},Z:{y:0.5,d:.08,a:1,p:35.8,A:.18,v:.45,f:.36,fp:38.5,lb:.6},x:{d:.105,a:2,p:25.5,A:.2,v:0,f:.33,fp:29},h:{d:.07,a:-1,v:0,h:.55},
@@ -94,7 +94,7 @@ function cantar(notas,op={}){
     g.a=fix(g.a,g.v[0]); prev=g.v.slice(-1); g.c=fix(g.c,ng?(nx.a||nx.v)[0]:''); }
   const dic=op.dic||1; const dur=(s,co)=>{ let d=0; for(const c of s) d+=KK[c].d*dic; d=s.length>1?d*.85:d; return (s.length>1&&s.includes('r')?d+.03:d)+(co&&s.endsWith('r')?.024:0); };
   const nF=Math.ceil((notas[len-1].t+notas[len-1].d+.7)*HFR)+2, F=new Float32Array(nF*HP), Vk=[], Cs=[]; let sc=1;
-  const cons=(s,t0,t1,sig,co)=>{ const D=dur(s,co)||1, e=(t1-t0)/D*(s.length>1?.85:1); let t=t0; for(let j=0;j<s.length;j++){ if(s[j]==='r'&&j) t+=.03; const k=KK[s[j]], z=s[j+1]||sig; let p=k.p; if('kgQG'.includes(s[j])) p='iejIEyN'.includes(z)&&z?31.5:'ouwOUA'.includes(z)&&z?24.5:26.5; else if(s[j]==='x') p='iejIEyN'.includes(z)&&z?29.5:'ouwOUA'.includes(z)&&z?24.5:26.5; const h1=t+k.d*dic*e; Cs.push({k,c:s[j],p,h0:t,h1,ult:j===s.length-1,ro:s[j+1]==='r'?.014:0}); t=h1; } };
+  const cons=(s,t0,t1,sig,co)=>{ const D=dur(s,co)||1, e=(t1-t0)/D*(s.length>1?.85:1); let t=t0; for(let j=0;j<s.length;j++){ if(s[j]==='r'&&j) t+=.03; const k=KK[s[j]], z=s[j+1]||sig; let p=k.p; if('kgQG'.includes(s[j])) p='iejIEyN'.includes(z)&&z?31.5:'ouwOUA'.includes(z)&&z?27:29; else if(s[j]==='x') p='iejIEyN'.includes(z)&&z?29.5:'ouwOUA'.includes(z)&&z?24.5:26.5; const h1=t+k.d*dic*e; Cs.push({k,c:s[j],p,h0:t,h1,ult:j===s.length-1,ro:s[j+1]==='r'?.014:0}); t=h1; } };
   for(let i=0;i<G.length;i++){ const g=G[i],nx=G[i+1],leg=nx&&nx.t-g.fin<.1, prevLeg=i&&g.t-G[i-1].fin<.1; if(!prevLeg) sc=1;
     const dA=dur(g.a)*sc; if(g.a) cons(g.a,g.t-dA,g.t,g.v[0]); g.ini=g.t-dA; g.frase0=!prevLeg; g.frase1=!leg;
     const T=(leg?nx.t:g.fin)-g.t, co=leg&&!!nx.a, nec=dur(g.c,co)+(leg?dur(nx.a):0); sc=nec>0?Math.min(1.12,(T>.5?.55:.5)*T/nec):1; if(sc>1&&T<.6) sc=1;
