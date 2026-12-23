@@ -36,7 +36,7 @@ class Garganta{
     this.p={L:17.2,brillo:1,aire:.05,tension:0,temblor:1,nasal:0,ganancia:1,pot:0};
     this.sem=(sem*7919+12345)|0; this.gp=0; this.am=1; this.jt=1; this.fase=0; this.lb=new Float64Array(3); this.nb=new Float64Array(3);
     this.lx=0;this.ly=0;this.nx=0;this.ny=0; this.y=new Float64Array(4); this.z=new Float64Array(8); this.og=1; this.piel=0; this.ra=0; this.bq=new Float64Array(10);
-    this.pres=new Float32Array(HN); this.estr=0; this.estrPide=false; this.cuerda=0; this.nivel=0; this.mano=null; this.dr=0; this.dr2=0; this.fz=0;
+    this.pres=new Float32Array(HN); this.estr=0; this.estrPide=false; this.cuerda=0; this.nivel=0; this.mano=null; this.dr=0; this.dr2=0; this.fz=0; this.fl=0;
   }
   filtro(ra){ // pasa-bajos de 4.º orden antes de bajar a la frecuencia de salida
     this.ra=ra; const w=2*Math.PI*Math.min(.45,.36/ra); [.5412,1.3066].forEach((Q,j)=>{ const al=Math.sin(w)/(2*Q), c=Math.cos(w), a0=1+al, b=this.bq, o=j*5;
@@ -64,7 +64,7 @@ class Garganta{
     const og1=d[HN-1], dog=(og1-this.og)/st, iA=1/d[0], nA=Math.sqrt(NARIZ[HM-1]);
     // fuente: esfuerzo -> tensión de las cuerdas
     const pot=p.pot, esf=q[2]+p.tension+pot*.42; let Rd=2.05-1.45*esf; Rd=Rd<.38?.38:Rd>2.65?2.65:Rd; const rx=(Rd-.35)/2.35*(LFN-1), r0=Math.min(LFN-2,rx|0), rf=rx-r0, T0=r0*(LFT+2), T1=T0+LFT+2;
-    const sus=p.sus||0, vz=q[1]*(1-sus)*(.55+.75*Math.max(0,Math.min(1.2,esf))), asp=(q[3]+p.aire*(1-.8*pot)*q[1]*(1.25-.5*esf)+sus*q[1]*.7)*.34, fr=q[17]*(1+.35*pot)*(p.rui||1)*.34*Math.pow(17.2/p.L,2), fp=Math.max(1,Math.min(HN-1,q[18]|0)), frm=q[1]>.15?.6:0;
+    const sus=p.sus||0, vz=q[1]*(1-sus)*(.55+.75*Math.max(0,Math.min(1.2,esf))), asp=(q[3]+p.aire*(1-.8*pot)*q[1]*(1.25-.5*esf)+sus*q[1]*.7)*.34, fr=q[17]*(1+.35*pot)*(p.rui||1)*.34*Math.pow(17.2/p.L,2), bl=q[18]>=100, cbl=1-Math.exp(-2*Math.PI*2000/fsim), fp=Math.max(1,Math.min(HN-1,(bl?q[18]-100:q[18])|0)), frm=q[1]>.15?.6:0;
     const i8=1/Math.max(d[8],.3), glo=q[19], mu=.9984, mn=.9935, rg0=.985-glo*.5, rg1=(.38+p.aire*.6)*(1-.45*pot);
     let inc=q[0]*this.jt/fsim, am=this.am*vz, gp=this.gp, s=this.sem, fase=this.fase, lx=this.lx,ly=this.ly,nx=this.nx,ny=this.ny,og=this.og,piel=this.piel,fz=this.fz, e2=0, dr=this.dr;
     if(this.vz0===undefined) this.vz0=vz; let va=this.vz0; const dva=(vz-va)/st;
@@ -86,7 +86,7 @@ class Garganta{
             const pr=n0*e+n1*nx-n2*ny; nx=e; ny=pr; NL[HM-1]=pr*mn; fz=(e-pr)*nA; } else fz=0; }
         for(let i=HV+1;i<HN;i++){ const kk=k[i]+=dk[i], cc=c[i]+=dc[i], b=L[i], r=R[i]; R[i]=(cc*a-kk*b)*mu; L[i-1]=(kk*a+cc*b)*mu; a=r; }
         const pr=l0*a+l1*lx-l2*ly; lx=a; ly=pr; L[HN-1]=pr*mu; og+=dog;
-        if(fr>0){ const f=nz*fr*(1-frm*(1-g)); R[fp]+=f; L[fp-1]-=f*.5; }
+        if(fr>0){ if(bl) this.fl+=(nz-this.fl)*cbl; const f=(bl?this.fl*1.7:nz)*fr*(1-frm*(1-g)); R[fp]+=f; L[fp-1]-=f*.5; }
         piel+=((R[8]+L[8])*i8-piel)*.018;
         let v=(a-pr)*og+fz+piel*.05;
         // filtro
