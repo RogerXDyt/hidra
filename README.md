@@ -19,6 +19,10 @@ Una garganta hecha de código que habla y canta. No usa grabaciones: simula las 
 
 Descarga `index.html` y ábrelo con doble clic.
 
+## Visitas
+
+La web cuenta cuántas veces se abre y se usa: pide un archivo de un byte de [esta página](https://github.com/RogerXDyt/hidra/releases/tag/contador) y GitHub suma uno. No envía nada de lo que escribes. La copia que descargas no cuenta nada.
+
 ## El código
 
 Está en `fuente/`. Con `node fuente/construir.js` se juntan los archivos en una sola página.
